@@ -5,6 +5,36 @@ header{flex-wrap:wrap}h1{flex:1 0 100%;margin:3px 0}header select{font-size:16px
  .badge{display:inline-flex;align-items:center;white-space:nowrap;line-height:1.25;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:800;padding:.14em .52em;vertical-align:middle;letter-spacing:.03em}
 .badge.B{--bg:#ffe1dc;--ink:#a22234}.badge.C{--bg:#ddecff;--ink:#164caa}.badge.A{--bg:#f6ddff;--ink:#802892}
 nav .badge{margin-top:5px}article .badge{font-size:14px}#hero{font-size:clamp(19px,5.5vw,29px)}#hero .badge{margin-right:3px}nav button.on{box-shadow:0 0 0 2px #fff6}
+[hidden]{display:none!important}
+#modes,.events{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#modes button,.events button{font-size:13px;padding:10px 8px;flex:auto}
+#modes button[aria-pressed=true]{background:#273465;color:white}
+#picks{background:#fff;padding:14px;border-radius:17px;border:1px solid #dee4f3;margin-bottom:12px}
+.pick,.topline{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:14px}
+.topline{margin-bottom:8px}
+.pick{padding:6px 0;border-top:1px solid #eef1f7;font-size:13px}
+.pick button{padding:9px 7px;margin-left:4px;border:none;background:#edf1ff;color:#304899;font-size:14px}
+.pick:nth-child(2) button{background:#fff0e8;color:#a54019}
+.pick:nth-child(3) button{background:#e1f7f6;color:#03615f}
+#picks details{margin:4px 0 0}
+article .inspect{width:auto;height:auto;flex:1;min-width:0;text-align:left;padding:3px 0;border:0;background:none;font-size:14px}
+.inspect small{display:block;font-weight:450;line-height:1.5}
+.inspect em{font-weight:550;font-size:12px;display:block;margin-top:5px;font-style:normal;color:#384664}
+.inspect i{float:right;color:#6676a0;font-style:normal;font-size:20px}
+dialog{border:0;padding:0;border-radius:22px;color:#202845;max-width:min(460px,96vw);width:94%;max-height:90dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#0e193a99}
+#bodyPanel{padding:20px}
+dialog h2{margin-top:0;font-size:22px}
+dialog h3{margin:16px 0 5px;font-size:16px}
+#closePanel{position:sticky;top:8px;float:right;margin:10px 10px 0 0;padding:6px 14px;font-size:21px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.metrics div{background:#f1f4fb;border-radius:12px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;padding:10px 3px;overflow-wrap:anywhere}
+.metrics b{margin-top:6px;font-size:15px;color:#404bb0}
+.note,.entry{font-size:13px;line-height:1.6;color:#596482}
+.events button:last-child,.phase{background:#daf6ef;color:#186156}
+.phase{padding:10px;border-radius:12px;margin:12px 0 3px;font-weight:bold}
+.events button{min-height:44px}
+@media(max-width:360px){.pick button{font-size:12px;padding:8px 5px}#picks{padding:10px}}
 </style>
 <header><h1>✦ キラキラ戦域ナビ</h1><select id=lang aria-label="Language"><option value=ja>日本語</option><option value=en>English</option><option value=ko>한국어</option><option value=vi>Tiếng Việt</option><option value=zh-TW>繁體中文（台灣）</option><option value=es>Español</option></select><button onclick="config.open=!config.open">⚙ 設定</button></header>
 <details id=config><summary>ローテーション設定（仮）</summary>
@@ -16,6 +46,8 @@ nav .badge{margin-top:5px}article .badge{font-size:14px}#hero{font-size:clamp(19
 <main><svg viewBox="0 0 180 150"><defs><linearGradient id="gem" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#6beaff"/><stop offset="1" stop-color="#745aff"/></linearGradient></defs><g fill="#ffe4a3" font-size="23"><text x="17" y="56">✦</text><text x="138" y="34">✧</text><text x="148" y="106">✦</text></g><ellipse cx="90" cy="80" rx="79" ry="28" fill="none" stroke="#b9baff" transform="rotate(-24 90 80)"/><path fill="url(#gem)" d="M89 12 130 67 89 136 48 67Z"/><path fill="#fff9" d="M89 12 75 74 48 67Z"/><path fill="#3657cf" d="M75 74 89 136 48 67Z"/><path fill="#3937a5" d="M105 74 89 136 130 67Z"/><path fill="#fff7" d="M89 12 105 74 130 67Z"/></svg><small>LAST WAR　/　極秘任務</small><h2 id=hero></h2><div id=info></div><nav id=days></nav></main>
 <input type=search inputmode=numeric placeholder="戦域番号で全グループを検索　例 692" id=q>
 <section><select id=region></select><select id=hour></select><button id=hot>活発順</button><button id=fav>☆ お気に入り</button><button id=left>未探索</button></section>
+<div id=modes></div><div id=picks></div>
+<dialog id=panel><button id=closePanel aria-label="Close" onclick="$('panel').close()">×</button><div id=bodyPanel></div></dialog>
 <div id=hint></div><progress id=bar></progress><footer><b id=count></b><button id=copy>一覧をコピー</button></footer><textarea hidden readonly id=out></textarea><div id=list></div>
 <script>
 const $=s=>document.getElementById(s),data=[],regions='不明 アジア 中国台湾 韓米 日本 欧州 中東 多国籍 北米 米国 欧州中東'.split(' '),times={a:[16,22],k:[15,16,17],j:[15,16,17,20],e:[18,19,20,21,10],w:[18,19,20,21,8,10],m:[18,20,21,22,9],r:[18,20,21,22,24],s:[16],z:[],u:[18,20,21,8,10],b:[18,19,20,21,9],f:[16,20]};
@@ -38,24 +70,80 @@ hour.add(new Option('全時間帯',-1));hour.add(new Option('今の時間',-2));
 region.add(new Option('全地域',-1));regions.forEach((x,i)=>region.add(new Option(x,i)))
 for(let k of ['base','group','order','reset'])$(k).value=state[k]
 $('save').onclick=()=>{if(!base.value)return base.focus();for(let k of ['base','group','order','reset'])state[k]=$(k).value;offset=0;config.open=false;clearFilters();draw();persist()}
-function clearFilters(){q.value='';hour.value=region.value=-1;for(let b of [hot,fav,left])b.classList.remove('on')}
+function clearFilters(){mode=-1;q.value='';hour.value=region.value=-1;for(let b of [hot,fav,left])b.classList.remove('on')}
 const on=b=>b.classList.contains('on'),day=86400000
 const mark=g=>({B:'① B',C:'② C',A:'③ A'})[g]
 const badge=g=>'<span class="badge '+g+'">'+mark(g)+'</span>'
+const words={
+ja:'数狙い|穴場狙い|バランス|おまかせ|激戦区|穴場候補|バランス型|情報不足|活動前|活動開始|ピーク候補|残り物狙い|時間外|活発度|見つけやすさ|競争率|高め|低め|中程度|推定|自分の探索記録|たくさんあった|少しあった|見つからず|先に取られた|取れた|直前の記録を取り消す|活動量と時間帯からの予想です。活動後2時間は取り残しを探す目安。自分の記録も順位に反映します。|探索済みを除く|戦域をタップして詳細・記録|このブラウザに保存|すべて|記録なし|もう一度選ぶ|自分の実績|今日の対象のみ記録できます|取得|直近の記録',
+en:'More tasks|Hidden gems|Balanced|Mix|Busy|Quiet pick|Balanced|Unknown|Before activity|Starting|Likely peak|Leftover window|Off hours|Activity|Ease of finding|Competition|High|Low|Medium|Estimate|My scouting log|Many found|A few found|None found|Taken first|Collected|Undo last entry|Estimates use activity and hours. Try leftovers for two hours afterward. Your results also affect ranking.|Excludes checked servers|Tap a server for details & log|Saved in this browser|All|No entries|Shuffle|My results|Log only for today’s group|Collected|Recent entries',
+ko:'수량 우선|숨은 명소|균형|랜덤|격전지|숨은 명소 후보|균형형|정보 부족|활동 전|활동 시작|피크 예상|남은 임무 찾기|활동 외|활동량|발견 용이성|경쟁률|높음|낮음|보통|추정|내 탐색 기록|많이 발견|조금 발견|발견 못 함|선점당함|획득 성공|마지막 기록 취소|활동량과 시간대에 따른 추정입니다. 활동 후 두 시간은 남은 임무를 노려보세요. 내 기록도 순위에 반영됩니다.|확인한 서버 제외|서버를 눌러 상세 정보 및 기록 보기|이 브라우저에 저장|전체|기록 없음|다시 뽑기|내 실적|오늘 대상만 기록 가능|획득|최근 기록',
+vi:'Nhiều nhiệm vụ|Ít cạnh tranh|Cân bằng|Ngẫu nhiên|Sôi động|Ít người|Cân bằng|Thiếu dữ liệu|Sắp bắt đầu|Bắt đầu|Có thể cao điểm|Tìm phần còn lại|Ngoài giờ|Hoạt động|Dễ tìm|Cạnh tranh|Cao|Thấp|Vừa|Ước tính|Nhật ký cá nhân|Thấy nhiều|Thấy ít|Không thấy|Bị lấy trước|Đã lấy|Hoàn tác mục cuối|Ước tính theo hoạt động và thời gian. Thử tìm trong 2 giờ sau đó. Nhật ký cũng ảnh hưởng thứ hạng.|Bỏ qua máy chủ đã xem|Chạm để xem chi tiết và ghi lại|Lưu trên trình duyệt này|Tất cả|Chưa ghi|Chọn lại|Kết quả của tôi|Chỉ ghi cho nhóm hôm nay|Đã lấy|Gần đây',
+'zh-TW':'數量優先|尋找冷門|平衡|隨機|熱門戰區|冷門候選|平衡型|資料不足|活動前|開始活躍|可能高峰|撿漏時段|非活躍時段|活躍度|容易找到|競爭程度|高|低|中|推估|我的探索紀錄|找到很多|找到一些|沒找到|被搶先|成功取得|復原上筆紀錄|依活躍度和時段推估。活動後兩小時可嘗試撿漏。個人紀錄也會影響排名。|排除已探索戰區|點戰區查看詳情與紀錄|儲存在此瀏覽器|全部|尚無紀錄|重新抽選|我的成績|只能記錄今天的目標|取得|最近紀錄',
+es:'Más misiones|Poca competencia|Equilibrio|Sorpresa|Muy activo|Poco concurrido|Equilibrado|Sin datos|Antes de empezar|Inicio|Posible pico|Buscar sobrantes|Fuera de horario|Actividad|Facilidad para encontrar|Competencia|Alta|Baja|Media|Estimación|Mi historial|Muchas|Algunas|Ninguna|Se adelantaron|Conseguida|Deshacer último registro|Estimaciones según actividad y hora. Busca sobrantes durante las dos horas siguientes. Tu historial también influye en el orden.|Sin los revisados|Toca un servidor para ver detalles y registrar|Guardado en este navegador|Todos|Sin registros|Volver a elegir|Mis resultados|Solo para el grupo de hoy|Conseguidas|Últimos registros'}
+let W,mode=-1,seed=Math.random(),ctx,selected
+const icons=['🔥','💎','⚖️','🎲'],faces=['😍','😊','🥲','😭','🎉'],panel=$('panel'),picks=$('picks'),modes=$('modes')
+state.logs??={}
+const kind=d=>!d.v?3:d.v>=45?0:d.v<=30?1:2
+const typ=d=>(kind(d)==3?'❔':icons[kind(d)])+' '+W[4+kind(d)]
+function phase(d){
+ const has=i=>d.h.includes((ctx.hr+i+24)%24||24)
+ return !d.h.length?7:has(0)?has(-1)?10:9:has(-1)||has(-2)?11:has(1)?8:12
+}
+const logs=d=>state.logs[d.n]||[]
+function score(d){
+ let p=phase(d),k=kind(d),history=logs(d).slice(-20)
+ return (p===10||p===9?6:p===11?k===1?7:3:p===8?1:p===7?-1:0)+
+ (k===0?d.v/15:k===1?(31-d.v)/6:k===2?2-Math.abs(38-d.v)/5:-4)+
+ history.reduce((s,r)=>s+[2,1,-2,-1,4][r.i],0)/(history.length+2)*2
+}
+function recommend(term){
+ modes.hidden=picks.hidden=!!term
+ if(term)return
+ modes.innerHTML=[-1,0,1,2,3].map(i=>'<button aria-pressed="'+(mode===i)+'" onclick="choose('+i+')">'+(i<0?W[31]:icons[i]+' '+(i===3&&mode===3?W[33]:W[i]))+'</button>').join('')
+ const groups=[0,1,2].map(k=>rows.filter(d=>kind(d)===k&&!ctx.done[d.n]).sort((a,b)=>score(b)-score(a)))
+ const chip=d=>'<button onclick="inspect('+d.n+')">#'+d.n+'</button>'
+ let mix=groups.map(a=>a[Math.floor(seed*a.length)]).filter(Boolean)
+ let targets=mode===3?mix:mode<0?[]:groups[mode]
+ if(mode>=0&&!on(hot))rows.sort((a,b)=>{let rank=d=>targets.includes(d)?targets.indexOf(d):999;return rank(a)-rank(b)})
+ let sets=mode===3?[[3,mix]]:groups.map((a,i)=>[i,a.slice(0,3)]).filter(([i])=>mode<0||mode===i)
+ picks.innerHTML='<div class="topline"><b>✦ '+L[23]+' · '+W[19]+' · '+clock(ctx.hr)+' JST</b><small>'+W[28]+'</small></div>'+sets.map(([i,a])=>'<div class="pick"><b>'+icons[i]+' '+W[i]+'</b><div>'+(a.map(chip).join('')||'—')+'</div></div>').join('')+'<small>'+W[29]+'</small><details><summary>'+W[19]+'</summary>'+W[27]+'<br>🔥 45+　⚖️ 31–44　💎 ≤30　❔ '+W[7]+'<br>'+W[34]+' · '+W[37]+' (≤20)'+'</details>'
+}
+function choose(i){mode=i;hot.classList.remove('on');seed=Math.random();draw()}
+function inspect(n){
+ selected=n
+ const d=data.find(x=>x.n===n),k=kind(d),p=phase(d),a=logs(d),wins=a.filter(r=>r.i===4).length
+ const level=i=>W[i===3?7:16+i],eligible=!offset&&d.g===ctx.G
+ const metrics=[k,p===7||k===3?3:p===9||p===10?k:p===11&&k===0?2:1,k===3?3:p===11&&k===0?2:k]
+ $('bodyPanel').innerHTML='<h2>#'+n+' '+badge(d.g)+'</h2>'+regions[d.r]+' · '+typ(d)+(d.v?' ('+d.v+')':'')+'<p class="phase">'+clock(ctx.hr)+' JST · '+W[p]+'</p><small>'+(d.h.length?d.h.map(clock).join(' / ')+' JST':L[29])+'</small><h3>'+W[19]+'</h3><div class="metrics">'+metrics.map((v,i)=>'<div>'+W[13+i]+'<b>'+level(v)+'</b></div>').join('')+'</div><p class="note">'+W[27]+'</p><h3>'+W[20]+'</h3><small>'+W[30]+'</small><p>'+(a.length?W[34]+' · '+W[36]+' '+wins+' · '+W[23]+' '+a.filter(r=>r.i===2).length+' · '+W[24]+' '+a.filter(r=>r.i===3).length:W[32])+'</p>'+(eligible?'<div class="events">'+faces.map((f,i)=>'<button onclick="recordResult('+i+')">'+f+' '+W[i+21]+'</button>').join('')+'</div>':W[35])+(a.length?'<h4>'+W[37]+'</h4>'+a.slice(-4).reverse().map(r=>'<p class="entry">'+new Date(r.t).toLocaleString(lang.value,{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' JST　'+faces[r.i]+' '+W[21+r.i]+'</p>').join('')+'<button onclick="recordResult(-1)">'+W[26]+'</button>':'')
+ if(!panel.open)panel.showModal()
+}
+function recordResult(i){
+ let n=selected,d=data.find(x=>x.n===n),a=state.logs[n]??=[]
+ if(i<0){let prev=a.pop();if(prev)state.checks[prev.day][n]=prev.checked}
+ else{if(ctx.key!==Math.floor((Date.now()+32400000-state.reset*3600000)/day)||offset||d.g!==ctx.G){panel.close();draw();return}
+ a.push({t:Date.now(),day:ctx.key,i,checked:!!ctx.done[n]});ctx.done[n]=true}
+ draw();persist();inspect(n);$('bodyPanel').insertAdjacentHTML('beforeend','<p role=status>'+ (i<0?'↶ '+W[26]:'✓ '+W[i+21])+'</p>')
+}
+panel.onclick=e=>{if(e.target===panel)panel.close()}
+
 function draw(){
+W=words[lang.value].split("|")
+
 let t=Date.now()+9*3600000,H=new Date(t).getUTCHours(),start=Math.floor((t-state.reset*3600000)/day),g=i=>state.order[((start+i-Date.parse(state.base)/day+state.order.indexOf(state.group))%3+3)%3],date=i=>new Date((start+i)*day).toLocaleDateString(lang.value,{timeZone:'UTC',month:'2-digit',day:'2-digit'}),G=g(offset),key=start+offset,done=state.checks[key]??={},pool=data.filter(d=>d.g==G),total=pool.filter(d=>done[d.n]).length
 last=start+'-'+H;hero.innerHTML=L[18].replace('#',badge(G));info.textContent=date(offset)+'　'+L[19]+' '+pool.length+' · '+L[20]
 days.innerHTML=L.slice(15,18).map((x,i)=>'<button class="'+(i===offset?'on':'')+'" onclick="offset='+i+';clearFilters();draw()">'+x+'<br>'+date(i)+ '<b>'+badge(g(i))+'</b></button>').join('')
 let term=q.value.normalize('NFKC').replace(/[#\s]/g,''),h=+hour.value===-2?H:+hour.value,hit=d=>d.h.includes(H||24)
 rows=term?data.filter(d=>String(d.n).includes(term)):pool.filter(d=>(region.value==-1||region.value==d.r||d.r===10&&[5,6].includes(+region.value))&&(h<0||d.h.includes(h||24))&&(!on(fav)||state.f[d.n])&&(!on(left)||!done[d.n]))
 rows.sort((a,b)=>on(hot)?b.v-a.v||a.n-b.n:(!term&&offset===0?hit(b)-hit(a):0)||a.n-b.n)
-hint.textContent=term?L[21]:mark(G)+' · '+L[22]+' '+total+'/'+pool.length+' · '+clock(H)+' JST '+(offset===0?'◆ '+L[23]+' '+pool.filter(hit).length:'')
+ctx={key,G,hr:h>=0?h:H,done};recommend(term)
+hint.textContent=term?L[21]:mark(G)+' · '+L[22]+' '+total+'/'+pool.length+' · '+clock(H)+' JST '
 bar.max=pool.length;bar.value=total;bar.hidden=!!term
 label=date(offset)+' '+L[7]+' '+(term?L[24]:L[18].replace('#',mark(G)));count.textContent=L[19]+' · '+rows.length;out.hidden=true;copy.disabled=!rows.length;copy.textContent=L[25]
-list.innerHTML=rows.map(d=>'<article class="'+(done[d.n]?'done':'')+'" style="--g:'+({B:'#a22234',C:'#164caa',A:'#802892'})[d.g]+'"><button aria-label="'+L[22]+' '+d.n+'" aria-pressed="'+!!done[d.n]+'" onclick="toggle('+d.n+',false)">'+(done[d.n]?'✓':'')+'</button><div><strong>#'+d.n+'</strong> '+badge(d.g)+' <span>'+(term?(d.g==G?''+L[26]+'':''+L[27]+''):offset===0&&hit(d)?'◆ '+L[28]+'':'')+'</span> '+(d.v>=45?'🔥':'')+'<small>'+regions[d.r]+' ・ '+(d.h.length?d.h.map(clock).join(' / ')+' JST':''+L[29]+'')+'</small></div><button class=star aria-label="'+L[10]+' '+d.n+'" onclick="toggle('+d.n+',true)">'+(state.f[d.n]?'★':'☆')+'</button></article>').join('')||'<p>'+L[30]+'<button onclick="clearFilters();draw()">'+L[31]+'</button></p>'
+list.innerHTML=rows.map(d=>'<article class="'+(done[d.n]?'done':'')+'" style="--g:'+({B:'#a22234',C:'#164caa',A:'#802892'})[d.g]+'"><button aria-label="'+L[22]+' '+d.n+'" aria-pressed="'+!!done[d.n]+'" onclick="toggle('+d.n+',false)">'+(done[d.n]?'✓':'')+'</button><button class=inspect onclick="inspect('+d.n+')"><i>›</i><strong>#'+d.n+'</strong> '+badge(d.g)+' <span>'+(term?(d.g==G?''+L[26]+'':''+L[27]+''):'')+'</span><small>'+regions[d.r]+' · '+(d.h.length?d.h.map(clock).join(' / ')+' JST':L[29])+'</small><em>'+typ(d)+' · '+W[phase(d)]+(logs(d).length?' · '+faces[logs(d).at(-1).i]:'')+'</em></button><button class=star aria-label="'+L[10]+' '+d.n+'" onclick="toggle('+d.n+',true)">'+(state.f[d.n]?'★':'☆')+'</button></article>').join('')||'<p>'+L[30]+'<button onclick="clearFilters();draw()">'+L[31]+'</button></p>'
 function change(n,f){let obj=f?state.f:done;obj[n]=!obj[n];draw();persist()}window.toggle=change
 }
-for(let b of [hot,fav,left])b.onclick=()=>{b.classList.toggle('on');draw()}
+for(let b of [hot,fav,left])b.onclick=()=>{if(b===hot)mode=-1;b.classList.toggle('on');draw()}
 q.oninput=region.onchange=hour.onchange=draw
 copy.onclick=async()=>{out.value='【'+label+'】\n'+rows.map(d=>(q.value?mark(d.g)+' ':'')+d.n).join(' ');try{await navigator.clipboard.writeText(out.value);copy.textContent=''+L[32]+''}catch{out.hidden=false;out.select();copy.textContent=''+L[33]+''}}
 const dict={
