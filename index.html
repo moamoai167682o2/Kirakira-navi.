@@ -1,8 +1,9 @@
 <!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>キラキラ戦域ナビ</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:850px;padding:16px;background:#f4f6fc;color:#202845;font:15px system-ui}header,nav,section,article,footer{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between}h1{font-size:19px}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #dee3f0;background:white;border-radius:12px;padding:10px;min-width:0}button{cursor:pointer;font-weight:650}main{background:radial-gradient(circle at 90% 110%,#6655ae,transparent 60%),#162449;color:white;border-radius:23px;padding:21px;position:relative;overflow:hidden;margin:10px 0}svg{position:absolute;right:2%;top:4px;width:39%;max-height:145px}h2{font-size:30px;margin:8px 0}small{font-size:12px;color:#69738b}main small{color:#dedfff}nav{margin-top:22px;position:relative}nav button{flex:1;background:#ffffff11;color:white;border-color:#ffffff33;font-size:13px;padding:9px 0}nav b{display:block;font-size:18px}nav .on{background:white;color:#222b49}details{margin:12px 0;color:#535f7c;font-size:13px;line-height:2}summary{cursor:pointer}section{flex-wrap:wrap;margin:10px 0}section>*{flex:auto;font-size:14px}input[type=search],textarea{width:100%}section .on,#copy{background:#4146aa;color:white}footer{margin:18px 0 9px}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:8px}article{background:white;border-radius:15px;padding:10px;border:1px solid #e6e9f6}article button{padding:5px;width:39px;height:40px;font-size:21px}article div{flex:1}article strong{font-size:18px}article span{color:var(--g);font-size:13px}article small{display:block;margin-top:3px}.star{color:#ac6b00;border:none}.done{background:#eef1f8}.done button:first-child{background:#278877;color:white}progress{width:100%;accent-color:#398e89;height:9px}#hint{color:#485574;font-size:13px}label{display:block;margin:6px 0}
+header{flex-wrap:wrap}h1{flex:1 0 100%;margin:3px 0}header select{font-size:16px}header button{font-size:14px}nav button{align-self:stretch}nav{align-items:stretch}main small,#info,h2{display:block;max-width:65%;position:relative}#info{font-size:13px}input[type=search]{font-size:16px}article div{min-width:0}article button{flex-shrink:0}footer{flex-wrap:wrap}#hint{line-height:1.6}@media(min-width:650px){h1{flex:1}}@media(max-width:430px){h2{font-size:24px}main{padding:16px}body{padding:12px}nav button{font-size:12px}}
 </style>
-<header><h1>✦ キラキラ戦域ナビ</h1><button onclick="config.open=!config.open">⚙ 設定</button></header>
+<header><h1>✦ キラキラ戦域ナビ</h1><select id=lang aria-label="Language"><option value=ja>日本語</option><option value=en>English</option><option value=ko>한국어</option><option value=vi>Tiếng Việt</option><option value=zh-TW>繁體中文（台灣）</option><option value=es>Español</option></select><button onclick="config.open=!config.open">⚙ 設定</button></header>
 <details id=config><summary>ローテーション設定（仮）</summary>
 <label>基準日 <input type=date id=base> <select id=group><option>A</option><option>B</option><option>C</option></select></label>
 <label>順番 <select id=order><option value=BCA>B → C → A → B</option><option value=BAC>B → A → C → B</option></select></label>
@@ -28,7 +29,7 @@ if(state.order==='ABC'){
  if(state.base==='2026-12-19'&&state.group==='A')state.group='B'
  state.order='BCA'
 }else if(state.order==='ACB')state.order='BAC'
-function persist(){try{localStorage.kira=JSON.stringify(state)}catch{$('hint').textContent+=' 保存不可'}}
+function persist(){try{localStorage.kira=JSON.stringify(state)}catch{$('hint').textContent+=' '+L[34]}}
 for(let i=0;i<24;i++){reset.add(new Option(i+'時',i));}
 hour.add(new Option('全時間帯',-1));hour.add(new Option('今の時間',-2));for(let i=0;i<24;i++)hour.add(new Option(i+'時台',i))
 region.add(new Option('全地域',-1));regions.forEach((x,i)=>region.add(new Option(x,i)))
@@ -37,20 +38,45 @@ $('save').onclick=()=>{if(!base.value)return base.focus();for(let k of ['base','
 function clearFilters(){q.value='';hour.value=region.value=-1;for(let b of [hot,fav,left])b.classList.remove('on')}
 const on=b=>b.classList.contains('on'),day=86400000
 function draw(){
-let t=Date.now()+9*3600000,H=new Date(t).getUTCHours(),start=Math.floor((t-state.reset*3600000)/day),g=i=>state.order[((start+i-Date.parse(state.base)/day+state.order.indexOf(state.group))%3+3)%3],date=i=>new Date((start+i)*day).toISOString().slice(5,10).replace('-','/'),G=g(offset),key=start+offset,done=state.checks[key]??={},pool=data.filter(d=>d.g==G),total=pool.filter(d=>done[d.n]).length
-last=start+'-'+H;hero.textContent=G+' グループ';info.textContent=date(offset)+'　'+pool.length+' 戦域・予測'
-days.innerHTML=['今日','明日','明後日'].map((x,i)=>'<button class="'+(i===offset?'on':'')+'" onclick="offset='+i+';clearFilters();draw()">'+x+' '+date(i)+'<b>'+g(i)+'</b></button>').join('')
+let t=Date.now()+9*3600000,H=new Date(t).getUTCHours(),start=Math.floor((t-state.reset*3600000)/day),g=i=>state.order[((start+i-Date.parse(state.base)/day+state.order.indexOf(state.group))%3+3)%3],date=i=>new Date((start+i)*day).toLocaleDateString(lang.value,{timeZone:'UTC',month:'2-digit',day:'2-digit'}),G=g(offset),key=start+offset,done=state.checks[key]??={},pool=data.filter(d=>d.g==G),total=pool.filter(d=>done[d.n]).length
+last=start+'-'+H;hero.textContent=L[18].replace('#',G);info.textContent=date(offset)+'　'+L[19]+' '+pool.length+' · '+L[20]
+days.innerHTML=L.slice(15,18).map((x,i)=>'<button class="'+(i===offset?'on':'')+'" onclick="offset='+i+';clearFilters();draw()">'+x+'<br>'+date(i)+'<b>'+g(i)+'</b></button>').join('')
 let term=q.value.normalize('NFKC').replace(/[#\s]/g,''),h=+hour.value===-2?H:+hour.value,hit=d=>d.h.includes(H||24)
 rows=term?data.filter(d=>String(d.n).includes(term)):pool.filter(d=>(region.value==-1||region.value==d.r||d.r===10&&[5,6].includes(+region.value))&&(h<0||d.h.includes(h||24))&&(!on(fav)||state.f[d.n])&&(!on(left)||!done[d.n]))
 rows.sort((a,b)=>on(hot)?b.v-a.v||a.n-b.n:(!term&&offset===0?hit(b)-hit(a):0)||a.n-b.n)
-hint.textContent=term?'全グループを検索中（絞り込み解除中）':G+' の探索済み '+total+'/'+pool.length+'　日本時間 '+H+'時台 '+(offset===0?'◆ おすすめ '+pool.filter(hit).length+'件':'')
+hint.textContent=term?L[21]:G+' · '+L[22]+' '+total+'/'+pool.length+' · '+clock(H)+' JST '+(offset===0?'◆ '+L[23]+' '+pool.filter(hit).length:'')
 bar.max=pool.length;bar.value=total;bar.hidden=!!term
-label=date(offset)+' 極秘任務 '+(term?'検索結果':G+'グループ');count.textContent='戦域一覧　'+rows.length+'件';out.hidden=true;copy.disabled=!rows.length;copy.textContent='一覧をコピー'
-list.innerHTML=rows.map(d=>'<article class="'+(done[d.n]?'done':'')+'" style="--g:'+({A:'#b93452',B:'#225fbc',C:'#8342ac'})[d.g]+'"><button aria-label="探索済み '+d.n+'" aria-pressed="'+!!done[d.n]+'" onclick="toggle('+d.n+',false)">'+(done[d.n]?'✓':'')+'</button><div><strong>#'+d.n+'</strong> <span>'+d.g+' '+(term?(d.g==G?'対象':'対象外'):offset===0&&hit(d)?'◆ 今がおすすめ':'')+'</span> '+(d.v>=45?'🔥':'')+'<small>'+regions[d.r]+' ・ '+(d.h.length?d.h.join(' / ')+'時台':'時間不明')+'</small></div><button class=star aria-label="お気に入り '+d.n+'" onclick="toggle('+d.n+',true)">'+(state.f[d.n]?'★':'☆')+'</button></article>').join('')||'<p>該当する戦域がありません。<button onclick="clearFilters();draw()">条件をクリア</button></p>'
+label=date(offset)+' '+L[7]+' '+(term?L[24]:hero.textContent);count.textContent=L[19]+' · '+rows.length;out.hidden=true;copy.disabled=!rows.length;copy.textContent=L[25]
+list.innerHTML=rows.map(d=>'<article class="'+(done[d.n]?'done':'')+'" style="--g:'+({A:'#b93452',B:'#225fbc',C:'#8342ac'})[d.g]+'"><button aria-label="'+L[22]+' '+d.n+'" aria-pressed="'+!!done[d.n]+'" onclick="toggle('+d.n+',false)">'+(done[d.n]?'✓':'')+'</button><div><strong>#'+d.n+'</strong> <span>'+d.g+' '+(term?(d.g==G?''+L[26]+'':''+L[27]+''):offset===0&&hit(d)?'◆ '+L[28]+'':'')+'</span> '+(d.v>=45?'🔥':'')+'<small>'+regions[d.r]+' ・ '+(d.h.length?d.h.map(clock).join(' / ')+' JST':''+L[29]+'')+'</small></div><button class=star aria-label="'+L[10]+' '+d.n+'" onclick="toggle('+d.n+',true)">'+(state.f[d.n]?'★':'☆')+'</button></article>').join('')||'<p>'+L[30]+'<button onclick="clearFilters();draw()">'+L[31]+'</button></p>'
 function change(n,f){let obj=f?state.f:done;obj[n]=!obj[n];draw();persist()}window.toggle=change
 }
 for(let b of [hot,fav,left])b.onclick=()=>{b.classList.toggle('on');draw()}
 q.oninput=region.onchange=hour.onchange=draw
-copy.onclick=async()=>{out.value='【'+label+'】\n'+rows.map(d=>(q.value?d.g+' ':'')+d.n).join(' ');try{await navigator.clipboard.writeText(out.value);copy.textContent='コピーしました'}catch{out.hidden=false;out.select();copy.textContent='長押しでコピー'}}
-draw();setInterval(()=>{let t=Date.now()+32400000;if(last!==Math.floor((t-state.reset*3600000)/day)+'-'+new Date(t).getUTCHours())draw()},5000)
+copy.onclick=async()=>{out.value='【'+label+'】\n'+rows.map(d=>(q.value?d.g+' ':'')+d.n).join(' ');try{await navigator.clipboard.writeText(out.value);copy.textContent=''+L[32]+''}catch{out.hidden=false;out.select();copy.textContent=''+L[33]+''}}
+const dict={
+ja:'キラキラ戦域ナビ|設定|ローテーション設定（仮）|基準日|順番|日付の切り替え|保存して今日を見る|極秘任務|戦域番号で全グループを検索|活発順|お気に入り|未探索|全地域|全時間帯|今の時間|今日|明日|明後日|# グループ|戦域|予測|全グループを検索中（フィルター無効）|探索済み|おすすめ|検索結果|一覧をコピー|対象|対象外|今がおすすめ|時間不明|該当する戦域がありません|条件をクリア|コピーしました|長押しでコピー|保存できません|不明|アジア|台湾|韓国・米国|日本|欧州|中東|多国籍|北米|米国|欧州・中東',
+en:'Shiny Task Finder|Settings|Rotation (estimated)|Base date|Order|Daily reset|Save & view today|Secret Tasks|Search all servers|Most active|Favorites|Unchecked|All regions|All hours|Now|Today|Tomorrow|In 2 days|Group #|Servers|Forecast|Searching all groups · Filters off|Checked|Suggested|Results|Copy list|In group|Other group|Best now|Hours unknown|No servers found|Clear filters|Copied|Hold to copy|Cannot save|Unknown|Asia|Taiwan|Korea & USA|Japan|Europe|Middle East|International|North America|USA|Europe & Middle East',
+ko:'반짝이 서버 찾기|설정|로테이션 설정 (예상)|기준일|순서|날짜 변경 시간|저장 후 오늘 보기|비밀 임무|전체 서버 번호 검색|활동순|즐겨찾기|미확인|전체 지역|전체 시간대|현재 시간|오늘|내일|모레|# 그룹|서버|예상|전체 그룹 검색 중 · 필터 해제|확인 완료|추천|검색 결과|목록 복사|대상|대상 아님|지금 추천|시간 미상|해당 서버가 없습니다|필터 초기화|복사 완료|길게 눌러 복사|저장 실패|미상|아시아|대만|한국·미국|일본|유럽|중동|다국적|북미|미국|유럽·중동',
+vi:'Tìm máy chủ lấp lánh|Cài đặt|Luân phiên (dự kiến)|Ngày mốc|Thứ tự|Giờ đổi ngày|Lưu và xem hôm nay|Nhiệm vụ bí mật|Tìm theo số máy chủ|Hoạt động nhiều|Yêu thích|Chưa xem|Mọi khu vực|Mọi khung giờ|Bây giờ|Hôm nay|Ngày mai|Ngày kia|Nhóm #|Máy chủ|Dự kiến|Tìm mọi nhóm · Tắt bộ lọc|Đã xem|Gợi ý|Kết quả|Sao chép|Cùng nhóm|Khác nhóm|Nên tìm ngay|Chưa rõ giờ|Không tìm thấy máy chủ|Xóa bộ lọc|Đã sao chép|Nhấn giữ để sao chép|Không thể lưu|Chưa rõ|Châu Á|Đài Loan|Hàn Quốc và Mỹ|Nhật Bản|Châu Âu|Trung Đông|Đa quốc gia|Bắc Mỹ|Mỹ|Châu Âu và Trung Đông',
+'zh-TW':'閃亮任務戰區搜尋|設定|輪替設定（預估）|基準日|順序|每日重置時間|儲存並查看今天|機密任務|輸入戰區編號搜尋所有組別|活躍度排序|收藏|尚未探索|所有地區|所有時段|目前時段|今天|明天|後天|# 組|戰區|預估|搜尋所有組別（已停用篩選）|已探索|推薦|搜尋結果|複製清單|本組|其他組|現在推薦|時段未知|找不到符合的戰區|清除篩選|已複製|長按複製|無法儲存|未知|亞洲|台灣|韓國・美國|日本|歐洲|中東|多國籍|北美洲|美國|歐洲・中東',
+es:'Buscador de misiones brillantes|Ajustes|Rotación prevista|Fecha base|Orden|Reinicio diario|Guardar y ver hoy|Misiones secretas|Buscar por número de servidor|Más activos|Favoritos|Sin revisar|Todas las regiones|Todas las horas|Ahora|Hoy|Mañana|En 2 días|Grupo #|Servidores|Previsión|Todos los grupos · Sin filtros|Revisados|Sugeridos|Resultados|Copiar lista|Del grupo|Otro grupo|Ideal ahora|Sin horario|No hay servidores|Quitar filtros|Copiado|Mantén pulsado para copiar|No se pudo guardar|Sin datos|Asia|Taiwán|Corea y EE. UU.|Japón|Europa|Oriente Medio|Multinacional|Norteamérica|EE. UU.|Europa y Oriente Medio'
+}
+const lang=$('lang'),one=x=>document.querySelector(x),clock=h=>String(h%24).padStart(2,'0')+':00'
+let L
+lang.value=Object.hasOwn(dict,state.language)?state.language:'ja'
+function translate(){
+ L=dict[lang.value].split('|')
+ document.documentElement.lang=lang.value
+ document.title=L[0];one('h1').textContent='✦ '+L[0];one('header button').textContent='⚙ '+L[1]
+ one('summary').textContent=L[2]
+ document.querySelectorAll('label').forEach((e,i)=>e.firstChild.textContent=L[3+i]+(i===2?' (JST) ':' '))
+ $('save').textContent=L[6];one('main small').textContent='LAST WAR / '+L[7]
+ q.placeholder=L[8]+' · 692';hot.textContent=L[9];fav.textContent='☆ '+L[10];left.textContent=L[11]
+ region.options[0].text=L[12];hour.options[0].text=L[13];hour.options[1].text=L[14]
+ L.slice(35).forEach((x,i)=>{regions[i]=x;region.options[i+1].text=x})
+ for(let i=0;i<24;i++)reset.options[i].text=hour.options[i+2].text=clock(i)
+ draw()
+}
+lang.onchange=()=>{state.language=lang.value;translate();persist()}
+translate();setInterval(()=>{let t=Date.now()+32400000;if(last!==Math.floor((t-state.reset*3600000)/day)+'-'+new Date(t).getUTCHours())draw()},5000)
 </script></html>
