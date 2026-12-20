@@ -35,7 +35,7 @@ dialog h3{margin:16px 0 5px;font-size:16px}
 .phase{padding:10px;border-radius:12px;margin:12px 0 3px;font-weight:bold}
 .events button{min-height:44px}
 @media(max-width:360px){.pick button{font-size:12px;padding:8px 5px}#picks{padding:10px}}
-</style>
+#timebox{margin:10px 0;background:white;border:1px solid #dfe5f3;padding:13px;border-radius:16px}#timebox section{margin:0 0 10px}#zone{max-width:100%;font-size:15px}#timebox aside{display:grid;grid-template-columns:1fr 1fr;gap:6px}#timebox aside div{display:flex;flex-direction:column;justify-content:space-between;border-radius:12px;padding:10px;background:#eef6fa;overflow-wrap:anywhere}#timebox aside div+div{background:#f3f0ff}#timebox b{font-size:clamp(13px,3.8vw,18px);font-variant-numeric:tabular-nums}#timebox small{display:block;color:#495575}#nextReset,#tzNote{margin-top:7px}#range{font-size:13px;font-weight:600;color:#384472;overflow-wrap:anywhere}#hour{max-width:100%}.inspect small{overflow-wrap:anywhere}#timebox aside small{margin-bottom:5px}</style>
 <header><h1>✦ キラキラ戦域ナビ</h1><select id=lang aria-label="Language"><option value=ja>日本語</option><option value=en>English</option><option value=ko>한국어</option><option value=vi>Tiếng Việt</option><option value=zh-TW>繁體中文（台灣）</option><option value=es>Español</option></select><button onclick="config.open=!config.open">⚙ 設定</button></header>
 <details id=config><summary>ローテーション設定（仮）</summary>
 <label>基準日 <input type=date id=base> <select id=group><option value="A">③ A</option><option value="B">① B</option><option value="C">② C</option></select></label>
@@ -43,7 +43,7 @@ dialog h3{margin:16px 0 5px;font-size:16px}
 <label>日付の切り替え（日本時間） <select id=reset></select></label>
 <button id=save>保存して今日を見る</button>
 </details>
-<main><svg viewBox="0 0 180 150"><defs><linearGradient id="gem" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#6beaff"/><stop offset="1" stop-color="#745aff"/></linearGradient></defs><g fill="#ffe4a3" font-size="23"><text x="17" y="56">✦</text><text x="138" y="34">✧</text><text x="148" y="106">✦</text></g><ellipse cx="90" cy="80" rx="79" ry="28" fill="none" stroke="#b9baff" transform="rotate(-24 90 80)"/><path fill="url(#gem)" d="M89 12 130 67 89 136 48 67Z"/><path fill="#fff9" d="M89 12 75 74 48 67Z"/><path fill="#3657cf" d="M75 74 89 136 48 67Z"/><path fill="#3937a5" d="M105 74 89 136 130 67Z"/><path fill="#fff7" d="M89 12 105 74 130 67Z"/></svg><small>LAST WAR　/　極秘任務</small><h2 id=hero></h2><div id=info></div><nav id=days></nav></main>
+<div id=timebox><section><strong id=zoneTitle></strong><select id=zone aria-labelledby=zoneTitle></select></section><aside><div><small id=localNow></small><b id=localClock></b></div><div><small id=serverNow></small><b id=serverClock></b></div></aside><small id=nextReset></small><small id=tzNote></small></div><main><svg viewBox="0 0 180 150"><defs><linearGradient id="gem" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#6beaff"/><stop offset="1" stop-color="#745aff"/></linearGradient></defs><g fill="#ffe4a3" font-size="23"><text x="17" y="56">✦</text><text x="138" y="34">✧</text><text x="148" y="106">✦</text></g><ellipse cx="90" cy="80" rx="79" ry="28" fill="none" stroke="#b9baff" transform="rotate(-24 90 80)"/><path fill="url(#gem)" d="M89 12 130 67 89 136 48 67Z"/><path fill="#fff9" d="M89 12 75 74 48 67Z"/><path fill="#3657cf" d="M75 74 89 136 48 67Z"/><path fill="#3937a5" d="M105 74 89 136 130 67Z"/><path fill="#fff7" d="M89 12 105 74 130 67Z"/></svg><small>LAST WAR　/　極秘任務</small><h2 id=hero></h2><div id=info></div><nav id=days></nav></main><p id=range></p>
 <input type=search inputmode=numeric placeholder="戦域番号で全グループを検索　例 692" id=q>
 <section><select id=region></select><select id=hour></select><button id=hot>活発順</button><button id=fav>☆ お気に入り</button><button id=left>未探索</button></section>
 <div id=modes></div><div id=picks></div>
@@ -58,7 +58,7 @@ add('B','6781a31 6830z 6843k20 6851a29 6901a36 6913k18 6971a36 6983k25 6990u36 7
 add('C','6793k31 6805e18 6865e22 6873k32 6885e33 6924k50 6935e22 6940z43 7005e27 7013k37 7024j50 7099k27 7105e45 7165e41 7177s43 7181a36 7193k29 7274j50 7283k28 7344j50 7357z50 7435e34 7443k33 7513k31 7574j50 7585e39 7591s43 7603k36 7616r48 7694j50 7703k35 7773k39 7784j50 7863k33 7875e46 7951a35 7965e50 7973k26 8043k32')
 regions[2]='台湾';regions[3]='韓国・米国'
 for(let d of data){if([699,694].includes(d.n))d.r=10;if(d.n==694)d.h=[18,20,21];if(d.n==713)d.h=[8,10];if(d.n==784)d.h=[15,16,17,9];if([723,724,749,765,767,776,793,801].includes(d.n))d.h=[18,19,20,21,7,8,10];if(d.n==699)d.h=[18,20,21,7,9]}
-let state={base:'2026-12-19',group:'B',order:'BCA',reset:0,f:{},checks:{}},offset=0,rows=[],label='',last=''
+let state={base:'2026-12-19',group:'B',order:'BCA',reset:11,f:{},checks:{}},offset=0,rows=[],label='',last=''
 try{Object.assign(state,JSON.parse(localStorage.kira||'{}'))}catch{}
 if(state.photoVersion!==1){
  Object.assign(state,{base:'2026-12-19',group:'B',order:'BCA',photoVersion:1})
@@ -68,6 +68,56 @@ function persist(){try{localStorage.kira=JSON.stringify(state)}catch{$('hint').t
 for(let i=0;i<24;i++){reset.add(new Option(i+'時',i));}
 hour.add(new Option('全時間帯',-1));hour.add(new Option('今の時間',-2));for(let i=0;i<24;i++)hour.add(new Option(i+'時台',i))
 region.add(new Option('全地域',-1));regions.forEach((x,i)=>region.add(new Option(x,i)))
+const zone=$('zone'),srv='Etc/GMT+2',unit=3600000
+const zones=['auto',srv,'Asia/Tokyo','Asia/Seoul','Asia/Taipei','Asia/Ho_Chi_Minh','Europe/Madrid','Atlantic/Canary','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','America/Mexico_City','America/Argentina/Buenos_Aires','Europe/London','UTC']
+const captions={
+ ja:'端末に合わせる|サーバー|次の切り替え|表示時間|グループの日付はサーバー基準です。|現在',
+ en:'Device time|Server|Next reset|Time zone|Group dates follow the server.|Now',
+ ko:'기기 시간|서버|다음 초기화|시간대|그룹 날짜는 서버 기준입니다.|현재',
+ vi:'Theo thiết bị|Máy chủ|Đặt lại lúc|Múi giờ|Ngày nhóm theo giờ máy chủ.|Hiện tại',
+ 'zh-TW':'依裝置時間|伺服器|下次重置|顯示時區|組別日期以伺服器時間為準。|現在',
+ es:'Hora del dispositivo|Servidor|Próximo reinicio|Zona horaria|Las fechas de grupo siguen al servidor.|Ahora'}
+if(!state.timeV){
+ if(Number(state.reset)===0)state.reset=11
+ state.timeV=1
+ try{localStorage.kira=JSON.stringify(state)}catch{}
+}
+for(const z of zones)zone.add(new Option(z,z))
+zone.value=zones.includes(state.zone)?state.zone:'auto'
+let Z,fmt,df,slots,T,zoneName
+const showTime=t=>fmt.format(t),stamp=t=>df.format(t)+' '+showTime(t)
+function slot(h){return slots[h%24]}
+function schedule(d){return [...d.h].sort((a,b)=>slot(a)-slot(b)).map(h=>stamp(slot(h))).join(' / ')}
+function syncClocks(key,start){
+ T=captions[lang.value].split('|')
+ Z=zone.value==='auto'?Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC':zone.value
+ zoneName=Z===srv?T[1]:Z.replaceAll('_',' ')
+ zone.options[0].text=T[0];zone.options[1].text=T[1]+' (UTC−2)'
+ $('zoneTitle').textContent=T[3]
+ fmt=new Intl.DateTimeFormat('en-GB',{timeZone:Z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+ df=new Intl.DateTimeFormat(lang.value,{timeZone:Z,month:'2-digit',day:'2-digit'})
+ let zero=key*day+(Number(state.reset)-9)*unit
+ slots=Array.from({length:24},(_,i)=>zero+((i-state.reset+24)%24)*unit)
+ let saved=hour.value
+ for(let i=0;i<24;i++){
+  let v=(Number(state.reset)+i)%24,o=hour.options[2+i]
+  o.value=v;o.text=stamp(slot(v))+'–'+showTime(slot(v)+unit)
+ }
+ hour.value=saved
+ $('tzNote').textContent=T[4]
+ $('range').textContent=zoneName+' · '+stamp(zero)+' – '+stamp(zero+day)
+ $('nextReset').textContent=T[2]+' · '+stamp((start+1)*day+(state.reset-9)*unit)
+ tick()
+}
+function tick(){
+ let now=Date.now(),server=new Date(now-2*unit)
+ $('localNow').textContent=T[5]+' · '+zoneName
+ $('localClock').textContent=stamp(now)
+ $('serverNow').textContent=T[1]+' · UTC−2'
+ $('serverClock').textContent=server.toLocaleDateString(lang.value,{timeZone:'UTC',month:'2-digit',day:'2-digit'})+' '+server.toISOString().slice(11,16)
+}
+zone.onchange=()=>{state.zone=zone.value;draw();persist()}
+
 for(let k of ['base','group','order','reset'])$(k).value=state[k]
 $('save').onclick=()=>{if(!base.value)return base.focus();for(let k of ['base','group','order','reset'])state[k]=$(k).value;offset=0;config.open=false;clearFilters();draw();persist()}
 function clearFilters(){mode=-1;q.value='';hour.value=region.value=-1;for(let b of [hot,fav,left])b.classList.remove('on')}
@@ -107,7 +157,7 @@ function recommend(term){
  let targets=mode===3?mix:mode<0?[]:groups[mode]
  if(mode>=0&&!on(hot))rows.sort((a,b)=>{let rank=d=>targets.includes(d)?targets.indexOf(d):999;return rank(a)-rank(b)})
  let sets=mode===3?[[3,mix]]:groups.map((a,i)=>[i,a.slice(0,3)]).filter(([i])=>mode<0||mode===i)
- picks.innerHTML='<div class="topline"><b>✦ '+L[23]+' · '+W[19]+' · '+clock(ctx.hr)+' JST</b><small>'+W[28]+'</small></div>'+sets.map(([i,a])=>'<div class="pick"><b>'+icons[i]+' '+W[i]+'</b><div>'+(a.map(chip).join('')||'—')+'</div></div>').join('')+'<small>'+W[29]+'</small><details><summary>'+W[19]+'</summary>'+W[27]+'<br>🔥 45+　⚖️ 31–44　💎 ≤30　❔ '+W[7]+'<br>'+W[34]+' · '+W[37]+' (≤20)'+'</details>'
+ picks.innerHTML='<div class="topline"><b>✦ '+L[23]+' · '+W[19]+' · '+stamp(slot(ctx.hr))+'</b><small>'+W[28]+'</small></div>'+sets.map(([i,a])=>'<div class="pick"><b>'+icons[i]+' '+W[i]+'</b><div>'+(a.map(chip).join('')||'—')+'</div></div>').join('')+'<small>'+W[29]+'</small><details><summary>'+W[19]+'</summary>'+W[27]+'<br>🔥 45+　⚖️ 31–44　💎 ≤30　❔ '+W[7]+'<br>'+W[34]+' · '+W[37]+' (≤20)'+'</details>'
 }
 function choose(i){mode=i;hot.classList.remove('on');seed=Math.random();draw()}
 function inspect(n){
@@ -115,7 +165,7 @@ function inspect(n){
  const d=data.find(x=>x.n===n),k=kind(d),p=phase(d),a=logs(d),wins=a.filter(r=>r.i===4).length
  const level=i=>W[i===3?7:16+i],eligible=!offset&&d.g===ctx.G
  const metrics=[k,p===7||k===3?3:p===9||p===10?k:p===11&&k===0?2:1,k===3?3:p===11&&k===0?2:k]
- $('bodyPanel').innerHTML='<h2>#'+n+' '+badge(d.g)+'</h2>'+regions[d.r]+' · '+typ(d)+(d.v?' ('+d.v+')':'')+'<p class="phase">'+clock(ctx.hr)+' JST · '+W[p]+'</p><small>'+(d.h.length?d.h.map(clock).join(' / ')+' JST':L[29])+'</small><h3>'+W[19]+'</h3><div class="metrics">'+metrics.map((v,i)=>'<div>'+W[13+i]+'<b>'+level(v)+'</b></div>').join('')+'</div><p class="note">'+W[27]+'</p><h3>'+W[20]+'</h3><small>'+W[30]+'</small><p>'+(a.length?W[34]+' · '+W[36]+' '+wins+' · '+W[23]+' '+a.filter(r=>r.i===2).length+' · '+W[24]+' '+a.filter(r=>r.i===3).length:W[32])+'</p>'+(eligible?'<div class="events">'+faces.map((f,i)=>'<button onclick="recordResult('+i+')">'+f+' '+W[i+21]+'</button>').join('')+'</div>':W[35])+(a.length?'<h4>'+W[37]+'</h4>'+a.slice(-4).reverse().map(r=>'<p class="entry">'+new Date(r.t).toLocaleString(lang.value,{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' JST　'+faces[r.i]+' '+W[21+r.i]+'</p>').join('')+'<button onclick="recordResult(-1)">'+W[26]+'</button>':'')
+ $('bodyPanel').innerHTML='<h2>#'+n+' '+badge(d.g)+'</h2>'+regions[d.r]+' · '+typ(d)+(d.v?' ('+d.v+')':'')+'<p class="phase">'+stamp(slot(ctx.hr))+' · '+W[p]+'</p><small>'+(d.h.length?schedule(d):L[29])+'</small><h3>'+W[19]+'</h3><div class="metrics">'+metrics.map((v,i)=>'<div>'+W[13+i]+'<b>'+level(v)+'</b></div>').join('')+'</div><p class="note">'+W[27]+'</p><h3>'+W[20]+'</h3><small>'+W[30]+'</small><p>'+(a.length?W[34]+' · '+W[36]+' '+wins+' · '+W[23]+' '+a.filter(r=>r.i===2).length+' · '+W[24]+' '+a.filter(r=>r.i===3).length:W[32])+'</p>'+(eligible?'<div class="events">'+faces.map((f,i)=>'<button onclick="recordResult('+i+')">'+f+' '+W[i+21]+'</button>').join('')+'</div>':W[35])+(a.length?'<h4>'+W[37]+'</h4>'+a.slice(-4).reverse().map(r=>'<p class="entry">'+stamp(r.t)+'　'+faces[r.i]+' '+W[21+r.i]+'</p>').join('')+'<button onclick="recordResult(-1)">'+W[26]+'</button>':'')
  if(!panel.open)panel.showModal()
 }
 function recordResult(i){
@@ -131,16 +181,16 @@ function draw(){
 W=words[lang.value].split("|")
 
 let t=Date.now()+9*3600000,H=new Date(t).getUTCHours(),start=Math.floor((t-state.reset*3600000)/day),g=i=>state.order[((start+i-Date.parse(state.base)/day+state.order.indexOf(state.group))%3+3)%3],date=i=>new Date((start+i)*day).toLocaleDateString(lang.value,{timeZone:'UTC',month:'2-digit',day:'2-digit'}),G=g(offset),key=start+offset,done=state.checks[key]??={},pool=data.filter(d=>d.g==G),total=pool.filter(d=>done[d.n]).length
-last=start+'-'+H;hero.innerHTML=L[18].replace('#',badge(G));info.textContent=date(offset)+'　'+L[19]+' '+pool.length+' · '+L[20]
+syncClocks(key,start);last=start+'-'+H;hero.innerHTML=L[18].replace('#',badge(G));info.textContent=date(offset)+'　'+L[19]+' '+pool.length+' · '+L[20]
 days.innerHTML=L.slice(15,18).map((x,i)=>'<button class="'+(i===offset?'on':'')+'" onclick="offset='+i+';clearFilters();draw()">'+x+'<br>'+date(i)+ '<b>'+badge(g(i))+'</b></button>').join('')
 let term=q.value.normalize('NFKC').replace(/[#\s]/g,''),h=+hour.value===-2?H:+hour.value,hit=d=>d.h.includes(H||24)
 rows=term?data.filter(d=>String(d.n).includes(term)):pool.filter(d=>(region.value==-1||region.value==d.r||d.r===10&&[5,6].includes(+region.value))&&(h<0||d.h.includes(h||24))&&(!on(fav)||state.f[d.n])&&(!on(left)||!done[d.n]))
 rows.sort((a,b)=>on(hot)?b.v-a.v||a.n-b.n:(!term&&offset===0?hit(b)-hit(a):0)||a.n-b.n)
 ctx={key,G,hr:h>=0?h:H,done};recommend(term)
-hint.textContent=term?L[21]:mark(G)+' · '+L[22]+' '+total+'/'+pool.length+' · '+clock(H)+' JST '
+hint.textContent=term?L[21]:mark(G)+' · '+L[22]+' '+total+'/'+pool.length+' · '+stamp(Date.now())
 bar.max=pool.length;bar.value=total;bar.hidden=!!term
-label=date(offset)+' '+L[7]+' '+(term?L[24]:L[18].replace('#',mark(G)));count.textContent=L[19]+' · '+rows.length;out.hidden=true;copy.disabled=!rows.length;copy.textContent=L[25]
-list.innerHTML=rows.map(d=>'<article class="'+(done[d.n]?'done':'')+'" style="--g:'+({B:'#a22234',C:'#164caa',A:'#802892'})[d.g]+'"><button aria-label="'+L[22]+' '+d.n+'" aria-pressed="'+!!done[d.n]+'" onclick="toggle('+d.n+',false)">'+(done[d.n]?'✓':'')+'</button><button class=inspect onclick="inspect('+d.n+')"><i>›</i><strong>#'+d.n+'</strong> '+badge(d.g)+' <span>'+(term?(d.g==G?''+L[26]+'':''+L[27]+''):'')+'</span><small>'+regions[d.r]+' · '+(d.h.length?d.h.map(clock).join(' / ')+' JST':L[29])+'</small><em>'+typ(d)+' · '+W[phase(d)]+(logs(d).length?' · '+faces[logs(d).at(-1).i]:'')+'</em></button><button class=star aria-label="'+L[10]+' '+d.n+'" onclick="toggle('+d.n+',true)">'+(state.f[d.n]?'★':'☆')+'</button></article>').join('')||'<p>'+L[30]+'<button onclick="clearFilters();draw()">'+L[31]+'</button></p>'
+label=date(offset)+' (UTC−2) '+L[7]+' '+(term?L[24]:L[18].replace('#',mark(G)));count.textContent=L[19]+' · '+rows.length;out.hidden=true;copy.disabled=!rows.length;copy.textContent=L[25]
+list.innerHTML=rows.map(d=>'<article class="'+(done[d.n]?'done':'')+'" style="--g:'+({B:'#a22234',C:'#164caa',A:'#802892'})[d.g]+'"><button aria-label="'+L[22]+' '+d.n+'" aria-pressed="'+!!done[d.n]+'" onclick="toggle('+d.n+',false)">'+(done[d.n]?'✓':'')+'</button><button class=inspect onclick="inspect('+d.n+')"><i>›</i><strong>#'+d.n+'</strong> '+badge(d.g)+' <span>'+(term?(d.g==G?''+L[26]+'':''+L[27]+''):'')+'</span><small>'+regions[d.r]+' · '+(d.h.length?schedule(d):L[29])+'</small><em>'+typ(d)+' · '+W[phase(d)]+(logs(d).length?' · '+faces[logs(d).at(-1).i]:'')+'</em></button><button class=star aria-label="'+L[10]+' '+d.n+'" onclick="toggle('+d.n+',true)">'+(state.f[d.n]?'★':'☆')+'</button></article>').join('')||'<p>'+L[30]+'<button onclick="clearFilters();draw()">'+L[31]+'</button></p>'
 function change(n,f){let obj=f?state.f:done;obj[n]=!obj[n];draw();persist()}window.toggle=change
 }
 for(let b of [hot,fav,left])b.onclick=()=>{if(b===hot)mode=-1;b.classList.toggle('on');draw()}
@@ -162,14 +212,23 @@ function translate(){
  document.documentElement.lang=lang.value
  document.title=L[0];one('h1').textContent='✦ '+L[0];one('header button').textContent='⚙ '+L[1]
  one('summary').textContent=L[2]
- document.querySelectorAll('label').forEach((e,i)=>e.firstChild.textContent=L[3+i]+(i===2?' (JST) ':' '))
+ document.querySelectorAll('label').forEach((e,i)=>e.firstChild.textContent=L[3+i]+(i===0?' (UTC−2) ':' '))
  $('save').textContent=L[6];one('main small').textContent='LAST WAR / '+L[7]
  q.placeholder=L[8]+' · 692';hot.textContent=L[9];fav.textContent='☆ '+L[10];left.textContent=L[11]
  region.options[0].text=L[12];hour.options[0].text=L[13];hour.options[1].text=L[14]
  L.slice(35).forEach((x,i)=>{regions[i]=x;region.options[i+1].text=x})
- for(let i=0;i<24;i++)reset.options[i].text=hour.options[i+2].text=clock(i)
+ for(let i=0;i<24;i++)reset.options[i].text=clock(i)+' JST / '+clock((i+13)%24)+' '+captions[lang.value].split('|')[1]
  draw()
 }
 lang.onchange=()=>{state.language=lang.value;translate();persist()}
-translate();setInterval(()=>{let t=Date.now()+32400000;if(last!==Math.floor((t-state.reset*3600000)/day)+'-'+new Date(t).getUTCHours())draw()},5000)
+translate()
+function refresh(){
+ let t=Date.now()+32400000
+ if(last!==Math.floor((t-state.reset*unit)/day)+'-'+new Date(t).getUTCHours()||zone.value==='auto'&&Z!==Intl.DateTimeFormat().resolvedOptions().timeZone){
+ if(panel.open)panel.close();draw()
+ }else{tick();if(!q.value)hint.textContent=hint.textContent.split(' · ').slice(0,2).join(' · ')+' · '+stamp(Date.now())}
+}
+setInterval(refresh,5000)
+document.addEventListener('visibilitychange',refresh)
+window.addEventListener('pageshow',refresh)
 </script></html>
